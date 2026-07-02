@@ -76,6 +76,7 @@ Time read_time(std::ifstream& fin, bool read_character)
     char c;
     fin >> t.hour >> c >> t.minute >> c >> t.second;
     t.total_sec = t.hour * 3600 + t.minute * 60 + t.second;
+    if (read_character) fin.get();
     return t;
 }
 
@@ -85,6 +86,7 @@ Date read_date(std::ifstream& fin, bool read_character)
     char c;
     fin >> d.year >> c >> d.month >> c >> d.day;
     d.format = d.year * 10000 + d.month * 100 + d.day;
+    if (read_character) fin.get();
     return d;
 }
 
@@ -93,6 +95,7 @@ Code read_code(std::ifstream& fin, bool read_character)
     Code c;
     char f;
     fin >> c.value1 >> f >> c.value2 >> f >> c.value3;
+    if (read_character) fin.get();
     return c;
 }
 
@@ -117,8 +120,31 @@ void print_time(std::ofstream& fout, Time t, int width)
 
 void print_code(std::ofstream& fout, Code c, int width)
 {
-    fout << c.value1 << '-' << c.value2 << '-' << c.value3 ;
+    fout << c.value1 << '-' << c.value2 << '-' << c.value3;
     print_spaces(fout, 9, width);
+}
+
+void to_lower(char* string)
+{
+    for (int i = 0; string[i] != '\0'; i++)
+    {
+        if (string[i] >= 'A' && string[i] <= 'Z') string[i] += 32;
+    }
+}
+
+void camel_case(char* string)
+{
+    bool flag = true;
+    to_lower(string);
+    for (int i = 0; string[i] != '\0'; i++)
+    {
+        if (flag)
+        {
+            string[i] -= 32;
+            flag = false;
+        }
+        if (string[i] == ' ') flag = true;
+    }
 }
 
 void initialize_list(struct List& list)
@@ -127,22 +153,186 @@ void initialize_list(struct List& list)
     list.doctors_count = 0;
 }
 
+Doctor assign_doctor(const Doctor& d)
+{
+    Doctor copy{};
+    copy.code = d.code;
+    copy.name = assign_string(d.name);
+    copy.specialty = assign_string(d.specialty);
+    copy.rate = d.rate;
+    copy.attentions = nullptr;
+    copy.attentions_count = d.attentions_count;
+    copy.care_revenue = d.care_revenue;
+    return copy;
+}
+
 void insert_sorted(struct List& list, struct Doctor& doctor)
 {
     Node* new_node;
     new_node = new Node;
-    // new_node-> 
+    new_node->doctor = assign_doctor(doctor);
+    new_node->next = nullptr;
+    Node* curr = list.head;
+    Node* prev = nullptr;
+    while (curr != nullptr)
+    {
+        if (std::strcmp(curr->doctor.name, doctor.name) > 0) break;
+        prev = curr;
+        curr = curr->next;
+    }
+    new_node->next = curr;
+    if (prev == nullptr) list.head = new_node;
+    else prev->next = new_node;
+    list.doctors_count++;
 }
 
 void read_data_doctor_file(const char* filepath, struct List& list)
 {
     std::ifstream fin;
-    open_input_file(fin , filepath);
+    open_input_file(fin, filepath);
     initialize_list(list);
+    int doctor_code;
     while (true)
     {
+        Doctor d{};
         // 7727,CABRERA CANALES GUILLERMO EDRIC,159.62,Gastroenterologia
-
+        doctor_code = read_int(fin, true);
+        if (fin.eof()) break;
+        d.name = read_string(fin, ',');
+        d.rate = read_double(fin, true);
+        d.specialty = read_string(fin, '\n');
+        d.code = doctor_code;
+        camel_case(d.name);
+        insert_sorted(list, d);
     }
+    fin.close();
+}
 
+void print_data_doctor(const char* filepath, struct List& list, bool complete)
+{
+    std::ofstream fout;
+    open_output_file(fout, filepath);
+    fout << "DATA DOCTORS" << std::endl;
+    print_line(fout, 100, '=');
+    int width = 100 / 4;
+    print_text(fout, "CODE", width);
+    print_text(fout, "NAME", width);
+    print_text(fout, "RATE", width);
+    print_text(fout, "SPECIALTY", width);
+    fout << std::endl;
+    print_line(fout, 100, '-');
+    fout << std::fixed << std::setprecision(2);
+    Node* curr = list.head;
+    while (curr != nullptr)
+    {
+        Doctor& d = curr->doctor;
+        fout << std::setw(width) << d.code;
+        print_text(fout, d.name, width);
+        fout << std::setw(width) << d.rate;
+        print_text(fout, d.specialty, width);
+        fout << std::endl;
+        curr = curr->next;
+    }
+    fout.close();
+}
+
+Node* find_node(struct List& list, int code)
+{
+    Node* curr = list.head;
+    while (curr != nullptr)
+    {
+        if (curr->doctor.code == code) return curr;
+        curr = curr->next;
+    }
+    return nullptr;
+}
+
+void read_data_attentions_file(const char* filepath, struct List& list)
+{
+    std::ifstream fin;
+    open_input_file(fin, filepath);
+    Date f;
+    Time admission_t, discharge_t;
+    int doctor_code;
+    while (true)
+    {
+        // 1/04/2023,01:21:00,691-12-9990,03:13:54,4393,
+        f = read_date(fin, true);
+        if (fin.eof()) break;
+        while (true)
+        {
+            Attention a{};
+            admission_t = read_time(fin, true);
+            a.patient = read_code(fin, true);
+            discharge_t = read_time(fin, true);
+            doctor_code = read_int(fin, false);
+            a.duration.total_sec = discharge_t.total_sec - admission_t.total_sec;
+            if (discharge_t.total_sec < admission_t.total_sec)
+                a.duration.total_sec = 24 * 3600 - admission_t.total_sec + discharge_t.total_sec;
+            a.date = f;
+            Node* curr = find_node(list, doctor_code);
+            if (curr != nullptr)
+            {
+                if (curr->doctor.attentions == nullptr) curr->doctor.attentions = new Attention[MAX_ATTENTIONS];
+                curr->doctor.attentions[curr->doctor.attentions_count] = a;
+                curr->doctor.attentions_count++;
+            }
+            else
+            {
+                std::cout << "Could not found code " << doctor_code << std::endl;
+            }
+            char delimiter = fin.get();
+            if (delimiter == '\n' or fin.eof()) break;
+        }
+    }
+    fin.close();
+}
+
+void update_care_revenue(struct List& list)
+{
+    Node* curr = list.head;
+    while (curr != nullptr)
+    {
+        for (int i = 0; i < curr->doctor.attentions_count; i++)
+        {
+            curr->doctor.care_revenue += curr->doctor.rate * curr->doctor.attentions[i].duration.total_sec / 3600.0;
+        }
+        curr->doctor.care_revenue /= curr->doctor.attentions_count;
+        curr = curr->next;
+    }
+}
+
+void print_header(std::ofstream& fout, Node* n, int i)
+{
+    Doctor& d = n->doctor;
+    fout << i+1 << ")  DOCTOR: " << std::endl;
+    fout << "CODE: " << d.code << std::endl;
+    fout << "NAME: " << d.name << std::endl;
+    fout << "RATE: " << d.rate << std::endl;
+    fout << "SPECIALTY: " << d.specialty << std::endl;
+    print_line(fout, LINE_WIDTH, '=');
+    fout << "ATTENTIONS: " << std::endl;
+    int width = LINE_WIDTH/COLUMNS;
+    print_text(fout, "No. DATE", width);
+    print_text(fout, "PATIENT CODE", width);
+    print_text(fout, "DURATION", width);
+    print_text(fout, "CARE REVENUE", width);
+    fout << std::endl;
+}
+
+void print_report(const char* filepath, struct List& list)
+{
+    std::ofstream fout;
+    open_output_file(fout, filepath);
+    Node* curr = list.head;
+    fout << std::fixed << std::setprecision(2);
+    int i=0;
+    while (curr != nullptr)
+    {
+        print_header(fout , curr, i);
+        
+        i++;
+        curr = curr->next;
+    }
+    fout.close();
 }

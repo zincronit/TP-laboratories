@@ -14,6 +14,6 @@
 #define COLUMNS 4
 #define NOT_FOUND -1
 #define TEXT_LENGTH 50
-
+#define MAX_ATTENTIONS 200
 
 #endif //LAB10_2026_1_UTILS_HPP
