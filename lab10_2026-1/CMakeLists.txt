@@ -12,4 +12,6 @@ add_executable(lab10_2026_1
         Library/Structs/Time.hpp
         Library/Structs/Code.hpp
         Library/Structs/Attention.hpp
-        Library/Structs/Doctor.hpp)
+        Library/Structs/Doctor.hpp
+        Library/Structs/Node.hpp
+        Library/Structs/List.hpp)
