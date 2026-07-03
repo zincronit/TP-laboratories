@@ -34,7 +34,9 @@ void print_data_doctor(const char* filepath, struct List& list, bool complete);
 Node* find_node(struct List& list, int code);
 void read_data_attentions_file(const char* filepath, struct List& list);
 void update_care_revenue(struct List& list);
-
-
+void print_attentions(std::ofstream& fout, Node* curr);
+void print_statistics(std::ofstream& fout, struct Node* curr);
+void print_header(std::ofstream& fout, Node* n, int i);
+void print_report(const char* filepath, struct List& list);
 
 #endif //LAB10_2026_1_FUNCTIONS_HPP

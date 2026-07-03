@@ -84,7 +84,7 @@ Date read_date(std::ifstream& fin, bool read_character)
 {
     Date d;
     char c;
-    fin >> d.year >> c >> d.month >> c >> d.day;
+    fin >> d.day >> c >> d.month >> c >> d.year;
     d.format = d.year * 10000 + d.month * 100 + d.day;
     if (read_character) fin.get();
     return d;
@@ -153,7 +153,7 @@ void initialize_list(struct List& list)
     list.doctors_count = 0;
 }
 
-Doctor assign_doctor(const Doctor& d)
+Doctor assign_doctor(Doctor& d)
 {
     Doctor copy{};
     copy.code = d.code;
@@ -226,8 +226,8 @@ void print_data_doctor(const char* filepath, struct List& list, bool complete)
     while (curr != nullptr)
     {
         Doctor& d = curr->doctor;
-        fout << std::setw(width) << d.code;
-        print_text(fout, d.name, width);
+        fout << std::setw(width - 10) << d.code;
+        print_text(fout, d.name, width + 10);
         fout << std::setw(width) << d.rate;
         print_text(fout, d.specialty, width);
         fout << std::endl;
@@ -297,22 +297,45 @@ void update_care_revenue(struct List& list)
         {
             curr->doctor.care_revenue += curr->doctor.rate * curr->doctor.attentions[i].duration.total_sec / 3600.0;
         }
-        curr->doctor.care_revenue /= curr->doctor.attentions_count;
         curr = curr->next;
     }
+}
+
+void print_attentions(std::ofstream& fout, Node* curr)
+{
+    int width = LINE_WIDTH / COLUMNS;
+    Doctor& d = curr->doctor;
+    for (int i = 0; i < d.attentions_count; i++)
+    {
+        Attention& a = d.attentions[i];
+        fout << i + 1 << ") ";
+        print_date(fout, a.date, width - 3);
+        print_code(fout, a.patient, width - 2);
+        print_time(fout, a.duration, width + 2);
+        fout << d.rate * a.duration.total_sec / 3600.0;
+        fout << std::endl;
+    }
+}
+
+void print_statistics(std::ofstream& fout, struct Node* curr)
+{
+    print_line(fout, LINE_WIDTH, '=');
+    fout << "TOTAL ATTENTIONS: " << curr->doctor.attentions_count << std::endl;
+    fout << "TOTAL CARE REVENUE: " << curr->doctor.care_revenue << std::endl;
+    print_line(fout, LINE_WIDTH, '=');
 }
 
 void print_header(std::ofstream& fout, Node* n, int i)
 {
     Doctor& d = n->doctor;
-    fout << i+1 << ")  DOCTOR: " << std::endl;
+    fout << i + 1 << ")  DOCTOR: " << std::endl;
     fout << "CODE: " << d.code << std::endl;
     fout << "NAME: " << d.name << std::endl;
     fout << "RATE: " << d.rate << std::endl;
     fout << "SPECIALTY: " << d.specialty << std::endl;
     print_line(fout, LINE_WIDTH, '=');
     fout << "ATTENTIONS: " << std::endl;
-    int width = LINE_WIDTH/COLUMNS;
+    int width = LINE_WIDTH / COLUMNS;
     print_text(fout, "No. DATE", width);
     print_text(fout, "PATIENT CODE", width);
     print_text(fout, "DURATION", width);
@@ -326,11 +349,12 @@ void print_report(const char* filepath, struct List& list)
     open_output_file(fout, filepath);
     Node* curr = list.head;
     fout << std::fixed << std::setprecision(2);
-    int i=0;
+    int i = 0;
     while (curr != nullptr)
     {
-        print_header(fout , curr, i);
-        
+        print_header(fout, curr, i);
+        print_attentions(fout, curr);
+        print_statistics(fout, curr);
         i++;
         curr = curr->next;
     }

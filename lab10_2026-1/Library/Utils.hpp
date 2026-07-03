@@ -10,7 +10,7 @@
 #include <cstring>
 #include <fstream>
 
-#define LINE_WIDTH 150
+#define LINE_WIDTH 100
 #define COLUMNS 4
 #define NOT_FOUND -1
 #define TEXT_LENGTH 50

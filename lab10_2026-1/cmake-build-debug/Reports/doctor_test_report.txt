@@ -1,0 +1,51 @@
+DATA DOCTORS
+====================================================================================================
+CODE                     NAME                     RATE                     SPECIALTY                
+----------------------------------------------------------------------------------------------------
+9846           Amezquita Epiquen Evert Roberto    418.17                   Pediatria                
+1691           Aquino Toro Valentina Rocio        252.29                   Pediatria                
+9444           Arca Amezquita Edric Ronald        102.48                   Urologia                 
+3603           Asmad Acuna Annie Ofelia           361.22                   Cardiologia              
+2824           Auris Zimic Javier Daniel          238.43                   Oftalmologia             
+5908           Benavente Ayala Virginia Irma      103.57                   Neumologia               
+7727           Cabrera Canales Guillermo Edric    159.62                   Gastroenterologia        
+9994           Calderon Ortega Guillermo          304.30                   Oncologia                
+2375           Camacho Aguero Elia Rosa           190.84                   Pediatria                
+2846           Caro Polo Sandro                   436.54                   Oftalmologia             
+2239           Cerna Durand Martin                483.82                   Gastroenterologia        
+3922           Chavez Prado Silvana               304.56                   Gastroenterologia        
+2466           Coronel Chumpitaz Heli             274.29                   Dermatologia             
+8872           Corrales Tsukazan Irma Lourdes     490.97                   Cardiologia              
+1545           Correa Vizcardo Miguel             180.94                   Cardiologia              
+1759           Cruz Fuentes Johana Ydali          399.63                   Urologia                 
+4393           Cuba Narvaez Paul John             322.29                   Urologia                 
+2139           Del Pozo Isabel Jugo               335.77                   Endocrinologia           
+1323           Farfan Raraz Waldemar              435.39                   Oftalmologia             
+9398           Gonzales Arias Henry               140.19                   Geriatria                
+1265           Gordillo Yino Yvonne Rosario       113.08                   Dermatologia             
+5204           Hijar Yep Williams Christian       219.54                   Traumatologia            
+1847           Inga Flores Cesar Adolfo           234.35                   Endocrinologia           
+6587           Justino Cruz Williams              378.14                   Gastroenterologia        
+5899           Landa Piscoya Christian            199.82                   Dermatologia             
+9017           Landeo Sueldo Adolfo               418.29                   Oncologia                
+4494           Larriega Arca Isabel Madeleine     245.01                   Urologia                 
+8159           Laura Wong Melvin Henrry           345.56                   Endocrinologia           
+8697           Lozada Yino Martha                 143.53                   Neumologia               
+9822           Malca Saavedra Doris Milagros      421.81                   Traumatologia            
+2427           Martel Asmad Bruno Roberto         190.25                   Geriatria                
+6357           Mejia Haza Francisco Edgar         162.06                   Ginecologia              
+8618           Morales Valverde Ines Martha       114.79                   Gastroenterologia        
+5119           Norabuena Preciado Cinthia         280.72                   Cardiologia              
+6836           Pairazaman Cuba Alberto            193.00                   Geriatria                
+8748           Palomares Vera Henrry Humberto     496.65                   Geriatria                
+6924           Paredes Patino Christian           222.03                   Ginecologia              
+5814           Portugal Benavente Johana Gloria   228.08                   Dermatologia             
+8516           Prado Paredes Juan                 464.87                   Endocrinologia           
+2655           Prado Vergel Carlos Julian         327.46                   Oncologia                
+6506           Salas Aguero Daniel                140.12                   Dermatologia             
+1313           Soma Inga Dialy                    482.04                   Ginecologia              
+4691           Suarez Bolanos Rafael              319.48                   Pediatria                
+9418           Valverde Berrocal Rony Gonzalo     211.66                   Neumologia               
+5791           Velasquez Huayanay Edgard Henry    437.90                   Cardiologia              
+1282           Vilcara Correa Victor              265.18                   Ginecologia              
+5243           Yoshinari Rivera Paul              302.87                   Traumatologia            
