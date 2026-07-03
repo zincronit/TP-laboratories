@@ -101,3 +101,4 @@ PC112O99     warframe                                   Looter-shooter; frame bu
 RD128Y57     world of tanks                             Tank warfare; tech tree grinds; clan wars; and missions.
 DB186L52     world of warcraft                          MMORPG raids; Mythic+; leveling; PvP arenas; and class guides.
 VO168I62     world of warships                          Naval combat; grinds; clans; and ranked.   
+TB183R89     wuthering waves                            Gacha ARPG; pulls; builds; and open-world exploration.

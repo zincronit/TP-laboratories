@@ -22,5 +22,6 @@ int main()
 
     print_report("Reports/final_report.txt", list, false);
 
+    std::cout << list.size ;
     return 0;
 }

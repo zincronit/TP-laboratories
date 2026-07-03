@@ -223,7 +223,7 @@ void print_data_categories(const char* filepath,
     print_line(fout, 130, '-');
     Node* temp = list.head;
 
-    while (temp->next != nullptr)
+    while (temp != nullptr)
     {
         Category& c = temp->category;
         print_text(fout, c.code, width - 30);
