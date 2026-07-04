@@ -189,26 +189,74 @@ void print_header(std::ofstream& fout)
     int width = LINE_WIDTH / COLUMNS;
     print_text(fout, "    DNI", width);
     print_text(fout, "NAME", width);
-    print_text(fout , "CUSTOMER TYPE", width);
+    print_text(fout, "CUSTOMER TYPE", width);
     print_text(fout, "ACCOUNTS COUNT", width);
     print_text(fout, "TOTAL BALANCE", width);
-    print_text(fout , "ACTIVE ACCOUNTS", width);
-    print_text(fout , "INACTIVE ACCOUNTS", width);
-
+    print_text(fout, "ACTIVE ACCOUNTS", width);
+    print_text(fout, "INACTIVE ACCOUNTS", width);
 }
 
-void print_report(const char* filepath, struct List& customers, int type)
+void print_information_customer(std::ofstream& fout, Node* curr)
+{
+    Customer& c = curr->customer;
+    int width = LINE_WIDTH / COLUMNS;
+    fout << "  " << std::setw(width);
+    print_text(fout, c.name, width);
+    fout << std::setw(width) << c.type
+        << std::setw(width) << c.accounts_count
+        << std::setw(width) << c.balance
+        << std::setw(width) << c.active_account_count
+        << c.inactive_account_count << std::endl;
+    print_line(fout, LINE_WIDTH, '-');
+}
+
+void print_header2(std::ofstream& fout)
+{
+    int width = LINE_WIDTH / COLUMNS;
+    print_text(fout, "ACCOUNT", width);
+    print_text(fout, "INITIAL BALANCE", width);
+    print_text(fout, "STATUS", width);
+    print_text(fout, "DEPOSIT COUNT", width);
+    print_text(fout, "WITHDRAWAL COUNT", width);
+    print_text(fout, "TRANSACTION COUNT", width);
+    print_text(fout, "FINAL ACCOUNTS", width);
+    fout << std::endl;
+    print_line(fout, LINE_WIDTH, '-');
+}
+
+void print_information_accounts(std::ofstream& fout, Account& a)
+{
+    int width = LINE_WIDTH / COLUMNS;
+    fout << " " << std::setw(width) << a.account_id
+        << std::setw(width) << a.init_balance;
+    print_text(fout, a.status, width);
+    fout << std::setw(width) << a.deposit_count
+        << std::setw(width) << a.withdrawal_count
+        << std::setw(width) << a.deposit_count + a.withdrawal_count
+        << a.final_balance << std::endl;
+}
+
+void print_report(const char* filepath, struct List& customers, const char* title)
 {
     std::ofstream fout;
     open_output_file(fout, filepath);
-    if (type== 1) print_title(fout, "INITIAL CUSTOMERS");
-    else if (type== 2) print_title(fout, "INITIAL CUSTOMER'S ACCOUUNTS");
-    else if (type == 3) print_title(fout, "");
-    else print_title(fout , "");
+    // if (type== 1) print_title(fout, "INITIAL CUSTOMERS LIST");
+    // else if (type== 2) print_title(fout, "INITIAL CUSTOMERS LIST AND ACCOUNTS");
+    // else if (type == 3) print_title(fout, "INITIAL CUSTOMERS LIST, ACCOUNTS AND TRANSACTIONS");
+    // else if (type == 4) print_title(fout, "COMPLETE CUSTOMERS LIST");
+    // else if (type == 5) print_title(fout, "CUSTOMERS LIST WIDTH POSITIVE BALANCE");
+    // else if (type == 6) print_title(fout, "CUSTOMERS LIST WIDTH NEGATIVE BALANCE");
+    fout << std::fixed << std::setprecision(2);
     Node* curr = customers.head;
-    while (curr != nullptr)
+    while (curr)
     {
         print_header(fout);
+        print_information_customer(fout, curr);
+        for (int i = 0; i < curr->customer.accounts_count; i++)
+        {
+            print_header2(fout);
+            print_information_accounts(fout, curr->customer.accounts[i]);
+        }
         curr = curr->next;
     }
     fout.close();
