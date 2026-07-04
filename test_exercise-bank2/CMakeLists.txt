@@ -7,4 +7,8 @@ add_executable(test_exercise_bank2
         main.cpp
         Library/Functions.cpp
         Library/Functions.hpp
-        Library/Utils.hpp)
+        Library/Utils.hpp
+        Library/Structs/Account.hpp
+        Library/Structs/Customer.hpp
+        Library/Structs/Node.hpp
+        Library/Structs/List.hpp)

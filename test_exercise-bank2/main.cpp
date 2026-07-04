@@ -7,7 +7,9 @@
 
 int main()
 {
-    
+    List customers;
+
+    read_data_customer_file("Data/customers.csv",customers);
 
     return 0;
 }
