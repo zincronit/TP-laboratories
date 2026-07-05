@@ -27,6 +27,8 @@ Customer assign_customer(struct Customer& c);
 void insert_sort(struct List& customers, Customer& c);
 void read_data_customer_file(const char* filepath, struct List& customers);
 void print_report(const char* filepath, struct List& customers,const char* title);
-
+void read_accounts_file(const char* filepath, struct List& customers);
+void read_data_transactions_file(const char* filepath, struct List& customers);
+void update_customers(struct List& customers);
 
 #endif //TEST_EXERCISE_BANK2_FUNCTIONS_HPP

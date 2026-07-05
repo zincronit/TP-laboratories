@@ -143,11 +143,11 @@ void insert_sort(struct List& customers, Customer& c)
     Node* prev = nullptr;
     while (curr != nullptr)
     {
-        if (curr->customer.dni >= c.dni) break;
+        if (curr->customer.dni > c.dni) break;
         prev = curr;
         curr = curr->next;
     }
-    new_node = curr;
+    new_node->next = curr;
     if (prev == nullptr) customers.head = new_node;
     else prev->next = new_node;
     customers.size++;
@@ -194,14 +194,15 @@ void print_header(std::ofstream& fout)
     print_text(fout, "TOTAL BALANCE", width);
     print_text(fout, "ACTIVE ACCOUNTS", width);
     print_text(fout, "INACTIVE ACCOUNTS", width);
+    fout << std::endl;
 }
 
 void print_information_customer(std::ofstream& fout, Node* curr)
 {
     Customer& c = curr->customer;
     int width = LINE_WIDTH / COLUMNS;
-    fout << "  " << std::setw(width);
-    print_text(fout, c.name, width);
+    fout << "  " << std::setw(width - 10) << c.dni;
+    print_text(fout, c.name, width + 14);
     fout << std::setw(width) << c.type
         << std::setw(width) << c.accounts_count
         << std::setw(width) << c.balance
@@ -213,7 +214,7 @@ void print_information_customer(std::ofstream& fout, Node* curr)
 void print_header2(std::ofstream& fout)
 {
     int width = LINE_WIDTH / COLUMNS;
-    print_text(fout, "ACCOUNT", width);
+    print_text(fout, "   ACCOUNT", width);
     print_text(fout, "INITIAL BALANCE", width);
     print_text(fout, "STATUS", width);
     print_text(fout, "DEPOSIT COUNT", width);
@@ -240,24 +241,141 @@ void print_report(const char* filepath, struct List& customers, const char* titl
 {
     std::ofstream fout;
     open_output_file(fout, filepath);
-    // if (type== 1) print_title(fout, "INITIAL CUSTOMERS LIST");
-    // else if (type== 2) print_title(fout, "INITIAL CUSTOMERS LIST AND ACCOUNTS");
-    // else if (type == 3) print_title(fout, "INITIAL CUSTOMERS LIST, ACCOUNTS AND TRANSACTIONS");
     // else if (type == 4) print_title(fout, "COMPLETE CUSTOMERS LIST");
     // else if (type == 5) print_title(fout, "CUSTOMERS LIST WIDTH POSITIVE BALANCE");
     // else if (type == 6) print_title(fout, "CUSTOMERS LIST WIDTH NEGATIVE BALANCE");
+    print_title(fout, title);
     fout << std::fixed << std::setprecision(2);
     Node* curr = customers.head;
-    while (curr)
+    while (curr != nullptr)
     {
         print_header(fout);
         print_information_customer(fout, curr);
+        print_header2(fout);
         for (int i = 0; i < curr->customer.accounts_count; i++)
         {
-            print_header2(fout);
             print_information_accounts(fout, curr->customer.accounts[i]);
         }
+        print_line(fout, LINE_WIDTH, '=');
         curr = curr->next;
     }
     fout.close();
+}
+
+Node* find_node(struct List& customers, int dni)
+{
+    Node* curr = customers.head;
+    while (curr)
+    {
+        if (curr->customer.dni == dni) return curr;
+        curr = curr->next;
+    }
+    return NOT_FOUND;
+}
+
+void read_accounts_file(const char* filepath, struct List& customers)
+{
+    std::ifstream fin;
+    open_input_file(fin, filepath);
+    int dni;
+    while (true)
+    {
+        // 30594557,56916928,5683.23
+        dni = read_int(fin, true);
+        if (fin.eof()) break;
+        Node* curr = find_node(customers, dni);
+        if (curr != NOT_FOUND)
+        {
+            if (curr->customer.accounts == nullptr) curr->customer.accounts = new Account[MAX_ACCOUNTS];
+            Account& a = curr->customer.accounts[curr->customer.accounts_count];
+            a.account_id = read_int(fin, true);
+            a.init_balance = read_double(fin, true);
+            curr->customer.accounts_count++;
+            a.status = a.init_balance >= 0 ? assign_string("ACTIVE") : assign_string("INACTIVE");
+        }
+        else
+        {
+            std::cout << "Dni no found " << dni << std::endl;
+            fin.ignore(100, '\n');
+        }
+    }
+    fin.close();
+}
+
+void find_node_and_index(int account_id, Node*& curr, int& index)
+{
+    while (curr)
+    {
+        for (int i = 0; i < curr->customer.accounts_count; i++)
+        {
+            Account& a = curr->customer.accounts[i];
+            if (a.account_id == account_id)
+            {
+                index = i;
+                return;
+            }
+        }
+        curr = curr->next;
+    }
+    index = -1;
+}
+
+void read_data_transactions_file(const char* filepath, struct List& customers)
+{
+    std::ifstream fin;
+    open_input_file(fin, filepath);
+    int account_id;
+    while (true)
+    {
+        // 66466160,D,13596.64,
+        account_id = read_int(fin, true);
+        if (fin.eof()) break;
+        Node* curr = customers.head;
+        int index;
+        find_node_and_index(account_id, curr, index);
+        if (index == -1)
+        {
+            std::cout << "account no found: " << account_id << std::endl;
+            fin.ignore(300, '\n');
+            continue;
+        }
+        while (true)
+        {
+            double amount;
+            char type, character;
+            Account& a = curr->customer.accounts[index];
+            type = read_char(fin, true);
+            amount = read_double(fin, false);
+            if (type == 'D')
+            {
+                a.final_balance += amount;
+                a.deposit_count++;
+            }
+            else
+            {
+                a.final_balance -= amount;
+                a.withdrawal_count++;
+            }
+            fin.get(character);
+            if (character == '\n' or fin.eof()) break;
+        }
+    }
+    fin.close();
+}
+
+void update_customers(struct List& customers)
+{
+    Node* curr = customers.head;
+    while (curr)
+    {
+        Customer& c = curr->customer;
+        for (int i = 0; i < curr->customer.accounts_count; i++)
+        {
+            Account& a = c.accounts[i];
+            c.balance += a.final_balance;
+            if (a.init_balance > 0) c.active_account_count++;
+            else c.inactive_account_count++;
+        }
+        curr = curr->next;
+    }
 }
